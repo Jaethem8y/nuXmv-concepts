@@ -1,0 +1,29 @@
+MODULE main
+    VAR
+        initial_resources : 0..5; 
+        done : 0..5;
+        pending : 0..5;
+
+    INIT
+        initial_resources = 5 &
+        accessible = 0 &
+        trashed = 0;
+
+    TRANS
+        -- add
+        (initial_resources > 0  -> (next(pending) = pending + 1) & (next(initial_resources) = initial_resources - 1)) &
+
+        -- delete
+        (pending > 0 | done > 0 -> (next(done) = done - 1) | (next(pending) = pending - 1)) &
+
+        -- complete
+        (pending > 0 -> (next(pending) = pending - 1) & (next(done) = done + 1)) &
+
+
+    FAIRNESS
+        TRUE
+
+-- LTLSPEC G(!(trashed > 5 & accessible > 5 & trashed + accessible > 5))
+LTLSPEC G(trashed = 5 & accessible = 0 -> X(trashed = 0))
+
+

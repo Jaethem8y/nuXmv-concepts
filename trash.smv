@@ -1,0 +1,31 @@
+MODULE main
+    VAR
+        initial_resources : 0..5; 
+        accessible : 0..5;
+        trashed : 0..5;
+
+    INIT
+        initial_resources = 5 &
+        accessible = 0 &
+        trashed = 0;
+
+    TRANS
+        -- create
+        (initial_resources > 0  -> (next(accessible) = accessible + 1) & (next(initial_resources) = initial_resources - 1)) &
+
+        -- delete
+        (accessible > 0 -> (next(accessible) = accessible -1) & (next(trashed) = trashed + 1)) &
+
+        -- restore
+        (trashed > 0 -> (next(accessible) = accessible + 1) & (next(trashed) = trashed - 1)) &
+
+        -- empty
+        (trashed > 0 -> (next(trashed) = 0))
+
+    FAIRNESS
+        TRUE
+
+-- LTLSPEC G(!(trashed > 5 & accessible > 5 & trashed + accessible > 5))
+LTLSPEC G(trashed = 5 & accessible = 0 -> X(trashed = 0))
+
+
